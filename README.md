@@ -1,4 +1,4 @@
-# Omgupta Rajasthan Royals
+# Rajasthan Royals
 
 SupeRR Selector Season 2 project for Rajasthan Royals' IPL 2027 auction scouting. It compares how batters and bowlers perform under pressure against players facing similar situations.
 
