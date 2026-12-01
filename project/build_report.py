@@ -19,12 +19,17 @@ ROOT=Path(__file__).resolve().parent
 arg=argparse.ArgumentParser(description=__doc__)
 arg.add_argument('--results',type=Path,default=ROOT/'results')
 arg.add_argument('--pdf',type=Path,default=ROOT/'SupeRR_Selector_Report.pdf')
+arg.add_argument('--experiments',type=Path,default=ROOT/'experiments')
 arg.add_argument('--dashboard-url', default='https://omgupta-rajasthan-royals.vercel.app/Omgupta_rajasthan_royals/')
 args=arg.parse_args()
 out=args.results
 stats=json.loads((out/'summary.json').read_text())
 bat=pd.read_csv(out/'batters.csv')
 bowl=pd.read_csv(out/'bowlers.csv')
+experiments=pd.read_csv(args.experiments/'comparisons.csv')
+priors=json.loads((args.experiments/'priors.json').read_text())
+decision=json.loads((args.experiments/'decision.json').read_text())
+assert not any(d['replace_ranking'] for d in decision.values()), 'Review the player selections before rebuilding.'
 fonts=Path(reportlab.__file__).parent/'fonts'
 for name,file in [('Body','Vera.ttf'),('Strong','VeraBd.ttf')]:
     pdfmetrics.registerFont(TTFont(name,str(fonts/file)))
@@ -54,7 +59,7 @@ def page(section,title,sub):
 def end(n):
     line(L,753,R)
     label(L,771,'IPL 2027   /   ROUND 1 SCOUTING REPORT',8,gray,True)
-    label(R,771,f'{n:02d}  /  08',8,gray,True,'right');c.showPage()
+    label(R,771,f'{n:02d}  /  10',8,gray,True,'right');c.showPage()
 def h2(y,s):
     label(L,y,s,15,ink,True)
 def note(y,head,body,color=green,h=68):
@@ -86,7 +91,7 @@ for i,r in enumerate(bowl.iloc[9:11].itertuples()):
     for j,(x,s) in enumerate(zip(xs,[r.name,f'{r.peer:+.3f}',fmt(r.uplift),f'{.5*r.se:.3f}',f'{r.score:.4f}'])): label(x,y,s,11,teal if i==0 else gray,j==0)
 para(L,513,R-L,'The score gives 75% weight to how a player does against others and 25% to improvement from their usual level. With equal weights, Mohit moves up to sixth and Rashid drops to fifteenth. Page 5 shows the full calculation.',10.3,15)
 note(590,'Where Rajasthan Royals (RR) could look first','In the 2025–26 IPL matches we studied, RR’s bowlers fell behind similar bowlers by 0.95 runs per six balls in the middle overs and 0.82 in the last five. These figures count both wickets and runs.',h=82)
-para(L,685,R-L,'Before bidding in 2027, RR would still need to check whether each player is released, registered, fit, available and affordable.',9.5,13)
+para(L,685,R-L,'These are scouting leads, not proven clutch players. Pages 9 and 10 test alternative scores. Before bidding, check release status, registration, fitness, availability and price.',9.5,13)
 url=args.dashboard_url
 label(L,736,'Open the dashboard',9.1,gray,True)
 link_name='Omgupta_rajasthan_royals'
@@ -256,4 +261,76 @@ for block,(df,role) in enumerate([(bat,'BATTERS'),(bowl,'BOWLERS')]):
 para(L,651,R-L,'¹ Strict raises each wicket-squeeze limit by one. When batting first, the side must be 12 runs behind the eight-per-over pace or lose 8 wickets late. In a chase, the side must need 10–15 per over after 48 balls, or 6–15 with at most 18 balls left. A dash means too few qualifying balls or matches.',9,12.7)
 para(L,707,R-L,'² Drop removes each player’s best match against peers under pressure. We keep the same comparison standard and rank players who still qualify. Pages 3 and 4 give the final order.',9,12.7)
 end(8)
+
+# 9-10. Independent scoring experiments; final selections remain unchanged.
+methods=[('original','Original score'),('pressure_only_60','Pressure only; keep 60'),
+         ('learned_with_improvement','Learned shrinkage + improvement'),
+         ('learned_pressure_only','Learned shrinkage; pressure only'),
+         ('learned_lower_bound','Learned shrinkage; cautious score')]
+def result(role, method, year=2026):
+    return experiments[(experiments.role==role)&(experiments.method==method)&(experiments.test_year==year)].iloc[0]
+def decimal(value):
+    return 'No rank' if pd.isna(value) else f'{value:.3f}'
+page('Score audit / 3 Dec 2026','Did a different score help?',
+     'We reran the original analysis and reproduced both 2026 results exactly. Then we changed only the final score. The pressure rules, peer groups and player eligibility stayed the same.')
+note(164,'Decision: keep the submitted order as a scouting watchlist',
+     'No alternative showed enough repeatable evidence to replace the order on pages 3 and 4. Bowling had promising gains. Batting remained close to zero in the 2026 test.',h=76)
+for x,t in [(L,'Score tested'),(365,'Batters'),(443,'Bowlers'),(R,'Beat peers*')]:
+    label(x,263,t,8.7,gray,True,'right' if x==R else 'left')
+for i,(method,name) in enumerate(methods):
+    y=287+i*23;line(L,y-15,R)
+    a,b=result('batters',method),result('bowlers',method)
+    label(L,y,name,9.0,ink,i==0)
+    label(365,y,decimal(a.correlation),10,magenta,True)
+    label(443,y,decimal(b.correlation),10,teal,True)
+    label(R,y,f'{int(a.positive_top10)}/{int(a.testable_top10)} | {int(b.positive_top10)}/{int(b.testable_top10)}',9.0,ink,False,'right')
+para(L,391,R-L,'Rank agreement: 0 means little connection; 1 means the same order. Every version uses the same 49 batters and 44 bowlers. *Among its earlier top ten who qualified in 2026; batters | bowlers. Untested players are not counted as successes or failures.',9,12.5)
+
+figure=Figure(figsize=(7.39,2.7),facecolor=paper)
+axes=figure.subplots(1,2)
+figure.subplots_adjust(left=.23,right=.98,bottom=.25,top=.80,wspace=.35)
+plot_labels=['Pressure; 60','Learned + uplift','Learned pressure','Cautious learned']
+for ax,role,title,color in zip(axes,['batters','bowlers'],['Batters','Bowlers'],[magenta,teal]):
+    rows=[result(role,m) for m,_ in methods[1:]]
+    values=[r.delta for r in rows]
+    errors=[[r.delta-r.delta_low for r in rows],[r.delta_high-r.delta for r in rows]]
+    ax.set_facecolor(paper)
+    ax.axvline(0,color=gray,linewidth=.8,linestyle='--')
+    ax.errorbar(values,range(4),xerr=errors,fmt='o',color=color,elinewidth=1.7,capsize=3,markersize=4)
+    ax.set_yticks(range(4),plot_labels if role=='batters' else ['']*4)
+    ax.set_ylim(3.6,-.6)
+    ax.set_xlim(-.30,.25)
+    ax.set_xticks([-.2,0,.2],['-0.2','0','+0.2'])
+    ax.set_title(title,loc='left',color=ink,fontsize=11,fontweight='bold')
+    ax.set_xlabel('Change from original',fontsize=9,color=ink)
+    ax.tick_params(labelsize=8.4,length=0,colors=gray)
+    for spine in ax.spines.values():spine.set_color(light)
+chart=io.BytesIO();figure.savefig(chart,format='png',dpi=240,facecolor=paper);chart.seek(0)
+c.drawImage(ImageReader(chart),L,H-444-194,width=R-L,height=194)
+para(L,642,R-L,'Dots show the change in 2026 rank agreement. Lines show 95% ranges from 10,000 paired player resamples. All cross zero: each apparent gain or loss could be noise. These ranges hold the fitted model fixed.',9.3,13)
+best=result('bowlers','learned_lower_bound')
+para(L,698,R-L,f'The largest 2026 bowling gain was {best.delta:+.3f}, with a range from {best.delta_low:+.3f} to {best.delta_high:+.3f}. This does not prove the original score is best; it means the replacement is not yet established.',9.3,13,ink)
+end(9)
+
+page('Score audit / earlier seasons','What held up across seasons?',
+     'Before each test year, we used only earlier seasons to learn the peer standards and shrinkage. Shrinkage pulls uncertain player estimates towards zero; stronger shrinkage gives small samples less influence.')
+label(L,177,'SCORE TESTED',8,gray,True)
+for x,t in zip([302,350,398,460,508,556],['BAT 24','BAT 25','BAT 26','BOWL 24','BOWL 25','BOWL 26']):label(x,177,t,7.4,gray,True,'right')
+short=['Original','Pressure only; 60','Learned + improvement','Learned pressure only','Learned cautious score']
+for i,((method,_),name) in enumerate(zip(methods,short)):
+    y=201+i*24;line(L,y-15,R);label(L,y,name,9,ink,i==0)
+    for x,(role,year) in zip([302,350,398,460,508,556],[(r,y) for r in ['batters','bowlers'] for y in [2024,2025,2026]]):
+        label(x,y,decimal(result(role,method,year).correlation),8.7,magenta if role=='batters' else teal,False,'right')
+para(L,309,R-L,'Paired players: batters 38 / 46 / 49; bowlers 49 / 63 / 44. Training began in 2022. “No rank” means the earlier bowling data could not separate player skill from match noise: the model gave every player the same pressure estimate.',9,12.6)
+
+h2(370,'What changed, and what did not?')
+entry(393,'A promising bowling result, with limits',
+      'Learned pressure-only scoring improved 2025 agreement from -0.012 to 0.127. Its improvement range stayed above zero even after allowing for four comparisons. But the 2026 range crossed zero, and the 2024 model could not rank players.')
+entry(477,'We did not confirm a fixed shrinkage value',
+      f'The earlier-only fit used about {priors["batters_2026"]["pressure"]["k"]:.0f} extra balls for batters and {priors["bowlers_2026"]["pressure"]["k"]:.0f} for bowlers in the 2026 test. These differ from the quoted 345 / 884. The exact estimator matters. No 2026 outcomes were used to fit these values.')
+entry(561,'Why we kept the order',
+      'Before running this audit, we required gains in all three tests, a positive adjusted player-resample range in 2026, a positive match-resample range, and a gain with the raw outcome. No alternative passed. This is a conservative decision rule, not proof that all methods are equal.')
+para(L,650,R-L,'Limits: 2026 had already been examined, so this is exploratory. Player resamples assume independent players. Shared-match resamples check match dependence but hold training and peer estimates fixed. Neither captures every source of uncertainty. More testable top-ten players is better coverage, not proof of better scouting.',9,12.6)
+para(L,716,R-L,'Full formulas, both resampling checks, all alternative orders and repeat instructions are in project/experiments. Treat personal improvement as descriptive evidence; this data does not establish a stable clutch trait.',8.7,12)
+end(10)
 c.save()

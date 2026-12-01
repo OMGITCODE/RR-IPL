@@ -2,6 +2,12 @@
 
 Rajasthan Royals want to know who they can trust in a difficult T20 match. This project ranks batters and bowlers separately. A player earns most of the score by doing well against others who faced similar situations. The rest rewards improvement on the player’s usual game. Results that vary widely from match to match lower the final score.
 
+## Independent scoring audit - 3 December 2026
+
+We reran five scoring versions against 2024, 2025 and 2026. The original results reproduced exactly. Learned pressure-only scoring improved the 2025 bowling test and showed promising 2026 gains, but those later gains were uncertain; the earliest learned bowling model could not rank players. Batting remained weak in 2026. No alternative met the declared rule for changing the final selections.
+
+**The submitted order is unchanged and should be treated as a scouting watchlist.** Read [the experiment findings](experiments/README.md) for the comparisons, uncertainty, fitting method and repeat instructions. Pages 9-10 of the report give the judge-facing summary. The original scoring formula below describes the submitted order, not a proven ability to perform better under pressure year after year.
+
 ## Open the dashboard or fill in Unstop
 
 - Open the public dashboard [Omgupta_rajasthan_royals](https://omgupta-rajasthan-royals.vercel.app/Omgupta_rajasthan_royals/). Use its address in the dashboard field on Unstop.
@@ -26,6 +32,8 @@ python -m pip install -r requirements.txt
 python rank_players.py "C:\path\to\Data Pack" --out results
 python verify_results.py "C:\path\to\Data Pack" --results results
 python form_kit.py "C:\path\to\Data Pack" --results results --out form
+python experiment_scores.py "C:\path\to\Data Pack"
+python -m unittest test_experiments.py
 python build_report.py --results results --pdf SupeRR_Selector_Report.pdf
 python build_dashboard.py --results results --output SupeRR_Dashboard.html
 ```

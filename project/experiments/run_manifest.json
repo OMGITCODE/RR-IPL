@@ -1,0 +1,39 @@
+{
+  "run_label": "Independent scoring audit, 3 December 2026",
+  "python": "3.14.0",
+  "numpy": "2.3.5",
+  "pandas": "2.3.3",
+  "scipy": "1.16.3",
+  "coverage": {
+    "listed": 883,
+    "all_events": 200999,
+    "all_observed_matches": 867,
+    "scope_observed": 837,
+    "clean": 762,
+    "clean_ipl": 350,
+    "events": 182217,
+    "legal_balls": 174442,
+    "training_matches": 632,
+    "test_matches": 130,
+    "first_date": "2022-01-22",
+    "last_date": "2026-11-01"
+  },
+  "baseline_reproduced": "Both 2026 correlations and top-ten counts exactly; all 280 full-sample scores within 1e-8 and all player IDs in identical order.",
+  "input_sha256": {
+    "ball_by_ball.csv": "01e2b4379edfbab6a6e456d304cb3c70f554cb312ef93d9588f3f32a82cb396e",
+    "competition_team_player_mapping.csv": "1ded4e42a933618572d6e2c3a521c3257eb1844fab4456d567d77cbb2d3bbb12",
+    "competitions.csv": "507ceb7189f972d4e4f299ddcfc97f3c3247af1913f6291106f161fa8353fd9b",
+    "matches.csv": "bb100ab84b8b9a15160c1f2315cf675210131a30e779ec5079fd5403dcf56eef",
+    "playing_eleven.csv": "7517c73722a28d5d61c808ccf0cbed315a8780586d02e946eb9a7f5daf011c27",
+    "teams.csv": "a65e5922a9b3bf49247b24fc9471782e700efb31f8dcc5042923238b87c50a5d"
+  },
+  "code_sha256": {
+    "experiment_scores.py": "d08965052bb666f98966d4326452e9227c626661b21e816132e76d2f0924832b",
+    "rank_players.py": "c84cb9568b6da01a0710ee8eda1c0c731fcffba001009f4fe854a8f59c6b68a3",
+    "scouting.py": "91aa8b427b34e349a88fcbf6c8df8794b9bb5788f0bb66ad78c1d20432c51a26"
+  },
+  "unchanged_rankings_sha256": {
+    "batters.csv": "f9161f259cd8858a5b5423abb730ec06500c107680001d560e826681cdaa4660",
+    "bowlers.csv": "364fce2748d2e9ccda01618530368de4055d746515f2265778380fb7d3f1b99e"
+  }
+}

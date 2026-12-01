@@ -1,0 +1,22 @@
+{
+  "seed": 20261203,
+  "bootstrap_repeats": 10000,
+  "methods": [
+    "original",
+    "pressure_only_60",
+    "learned_with_improvement",
+    "learned_pressure_only",
+    "learned_lower_bound"
+  ],
+  "years": [
+    2024,
+    2025,
+    2026
+  ],
+  "target": "Unchanged held-out peer H with denominator n+60. Also show unshrunk target sensitivity.",
+  "prior": "Training-only method of moments. sigma2=mean(n*cluster_variance); tau2=max(0,var(raw)-mean(cluster_variance)); K=sigma2/tau2. Fit pressure and ordinary separately on eligible training players.",
+  "lower_bound": "Learned H minus 1.644853627*sqrt(sigma2/(n+K)); conditional 95% one-sided normal posterior bound.",
+  "zero_signal": "If estimated signal variance is zero, K is infinite and all pressure posterior means and SDs are zero. A constant score has no rank correlation or meaningful top ten; report those as missing, never use sample-size tie breaks to imply skill.",
+  "decision_rule": "Replace a role ranking only if the same alternative improves rho in every rolling year, its 2026 paired-player 98.75% delta interval is positive, its 2026 shared-match 95% delta interval is positive, and its raw-target improvement is positive.",
+  "limitations": "2026 was already inspected in the earlier submission. These are exploratory diagnostics, not a fresh confirmatory holdout. Player bootstrap treats players as independent; match bootstrap conditions on training predictions and fixed peer estimates. No bootstrap refits priors. The common-ball prior approximates unequal player noise. More top-ten players qualifying for a test does not establish better skill prediction."
+}

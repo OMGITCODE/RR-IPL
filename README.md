@@ -14,6 +14,12 @@ SupeRR Selector Season 2 project for Rajasthan Royals' IPL 2027 auction scouting
 
 The results use supplied IPL and T20 international records through 1 November 2026. The original competition data pack is needed to rerun the analysis. The included derived results allow the dashboard to run immediately.
 
+## Scoring audit - 3 December 2026
+
+An independent rerun reproduced the original results and compared five scores in the 2024, 2025 and 2026 tests. Learned pressure-only scoring showed promising bowling gains, but no alternative met the declared rule for replacing the submitted order. Batting remained weak in the 2026 test. The final selections remain a scouting watchlist, not proof of a lasting clutch ability.
+
+Read the [experiment findings and repeat instructions](project/experiments/README.md). The updated report adds two pages of comparisons and uncertainty charts. All alternative scores, player IDs, test outcomes, resampling ranges and fitted shrinkage values are included. The raw competition data remains outside this repository.
+
 ## Run the dashboard
 
 Use Node.js 20 or later and Python 3.11 or later. From the repository folder, run the following commands.
