@@ -1,0 +1,70 @@
+{
+  "listed": 883,
+  "all_events": 200999,
+  "all_observed_matches": 867,
+  "scope_observed": 837,
+  "clean": 762,
+  "clean_ipl": 350,
+  "events": 182217,
+  "legal_balls": 174442,
+  "training_matches": 632,
+  "test_matches": 130,
+  "first_date": "2022-01-22",
+  "last_date": "2026-11-01",
+  "scenarios": {
+    "Chase rate": [
+      0,
+      16309
+    ],
+    "Close finish": [
+      0,
+      2124
+    ],
+    "Ordinary": [
+      74081,
+      54751
+    ],
+    "Setting a target": [
+      8092,
+      0
+    ],
+    "Wicket squeeze": [
+      12757,
+      14103
+    ]
+  },
+  "batters": {
+    "eligible": 126,
+    "train_eligible": 110,
+    "test_eligible": 68,
+    "paired": 49,
+    "correlation": 0.008673469387755102,
+    "testable_training_top10": 6,
+    "positive_test": 4,
+    "sensitivity": {
+      "strict": 5,
+      "drop_best": 8,
+      "ipl": 5,
+      "equal_weight": 8,
+      "lower_wicket": 10,
+      "higher_wicket": 9
+    }
+  },
+  "bowlers": {
+    "eligible": 154,
+    "train_eligible": 126,
+    "test_eligible": 76,
+    "paired": 44,
+    "correlation": 0.26807610993657505,
+    "testable_training_top10": 4,
+    "positive_test": 1,
+    "sensitivity": {
+      "strict": 5,
+      "drop_best": 8,
+      "ipl": 6,
+      "equal_weight": 7,
+      "lower_wicket": 9,
+      "higher_wicket": 9
+    }
+  }
+}

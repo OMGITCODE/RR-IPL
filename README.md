@@ -1,0 +1,35 @@
+# Omgupta Rajasthan Royals
+
+SupeRR Selector Season 2 project for Rajasthan Royals' IPL 2027 auction scouting. It compares how batters and bowlers perform under pressure against players facing similar situations.
+
+[Open the live dashboard](https://omgupta-rajasthan-royals.vercel.app/Omgupta_rajasthan_royals/)
+
+## Explore the project
+
+- [Final report](project/SupeRR_Selector_Report.pdf) with ten batters, ten bowlers, the methodology and validation results.
+- [Entry sheet](project/form/Unstop_Entry_Sheet.md) with the ranked selections and player identity checks.
+- [Analysis code and results](project/README.md), including match evidence and RR's squad comparisons.
+- [Dashboard source](dashboard/README.md) with interactive rankings, a scoring-weight slider, player comparisons and match consistency charts.
+- [Journey video](dashboard/src/journey.mp4), also available on the dashboard's front page.
+
+The results use supplied IPL and T20 international records through 1 November 2026. The original competition data pack is needed to rerun the analysis. The included derived results allow the dashboard to run immediately.
+
+## Run the dashboard
+
+Use Node.js 20 or later and Python 3.11 or later. From the repository folder, run the following commands.
+
+```sh
+cd dashboard
+node build.mjs
+python -m http.server 8000 --bind 127.0.0.1 --directory dist
+```
+
+Open `http://127.0.0.1:8000/Omgupta_rajasthan_royals/`.
+
+To review offline, download the repository, extract it and open `project/SupeRR_Dashboard.html`. It includes the data and journey video. Keep its PDF beside the HTML for the report link.
+
+## Check the results
+
+The dashboard checks run from its folder with `node --test tests/research.test.mjs tests/scouting.test.mjs`. The analysis README explains how to reproduce the calculations using the competition data pack.
+
+These rankings support further scouting. The 2026 test showed weak agreement with earlier ranks, especially for batters. Player pages show sample sizes, recent coverage and IPL-specific limitations. Auction availability, release status, fitness and prices need separate checks.
