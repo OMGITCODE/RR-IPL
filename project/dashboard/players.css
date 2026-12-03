@@ -8,7 +8,7 @@
 .pi {min-width:0}
 .pi h1,.pi h2,.pi h3,.pi-dialog h2,.pi-dialog h3,.pi p,.pi-dialog p,.pi dl,.pi-dialog dl {margin:0}
 .pi-header {display:flex;align-items:flex-end;justify-content:space-between;gap:24px;padding:14px 0 27px}
-.pi .pi-eyebrow,.pi-dialog .pi-eyebrow {font-size:10px;font-weight:730;text-transform:uppercase;letter-spacing:.15em;line-height:1.5;color:var(--pink)}
+.pi .pi-eyebrow,.pi-dialog .pi-eyebrow {font-size:11px;font-weight:730;text-transform:uppercase;letter-spacing:.15em;line-height:1.5;color:var(--pink)}
 .pi-header h1 {margin:8px 0 9px;font-size:clamp(32px,3.75vw,62px);line-height:1.02;letter-spacing:-.055em}
 .pi-header p:not(.pi-eyebrow),.pi-note,.pi-alt-note,.pi-dialog-head p {font-size:13px;line-height:1.56;color:var(--muted)}
 .pi-head-stat {display:grid;min-width:96px;text-align:right;padding:5px 0}
@@ -24,7 +24,7 @@
 .pi-action:disabled,.pi-pages button:disabled {opacity:.47}
 .pi-action:not(:disabled):hover,.pi-pill:hover,.pi-reset:hover,.pi-pages button:not(:disabled):hover,.pi-scope button:hover,.pi-detail-nav button:hover {filter:brightness(1.12)}
 .pi-control {display:flex;flex-direction:column;gap:5px;min-width:0}
-.pi-control>span {font-size:10px;font-weight:680;letter-spacing:.045em;color:var(--muted)}
+.pi-control>span {font-size:11px;font-weight:680;letter-spacing:.045em;color:var(--muted)}
 .pi select,.pi input[type=search],.pi-dialog select {height:38px;max-width:100%;border:1px solid var(--line);border-radius:6px;background:var(--panel);padding:7px 11px;color:var(--ink);font-size:13px}
 .pi-reset {margin-left:auto;background:transparent}
 .pi-panel,.pi-chart,.pi-player-stability {min-width:0;border:1px solid var(--line);border-radius:11px;background:var(--panel)}
@@ -38,15 +38,15 @@
 .pi-find:focus-within {outline:2px solid var(--teal);outline-offset:1px}
 .pi-find input:focus-visible {outline:none}
 .pi .pi-alt-note {padding:9px 16px;margin-bottom:7px;background:color-mix(in srgb,var(--teal) 8%,var(--panel));color:var(--ink);border-left:3px solid var(--teal)}
-.pi-scroll {overflow-x:auto;max-width:100%;scrollbar-width:thin;scrollbar-color:#56677a var(--bg);-webkit-overflow-scrolling:touch}
-.pi-main-table,.pi-evidence,.pi-compare-table {width:100%;border-collapse:collapse;font-size:12px;line-height:1.4}
+.pi-scroll {overflow-x:auto;max-width:100%;background:linear-gradient(to right,var(--panel) 30%,transparent) left center/28px 100% no-repeat local,linear-gradient(to left,var(--panel) 30%,transparent) right center/28px 100% no-repeat local,radial-gradient(farthest-side at 0 50%,#b9c8dc40,transparent) left center/14px 100% no-repeat scroll,radial-gradient(farthest-side at 100% 50%,#b9c8dc40,transparent) right center/14px 100% no-repeat scroll;scrollbar-width:thin;scrollbar-color:#56677a var(--bg);-webkit-overflow-scrolling:touch}
+.pi-main-table,.pi-evidence,.pi-compare-table {width:100%;border-collapse:collapse;font-size:13px;line-height:1.4}
 .pi-main-table {min-width:890px}
 .pi-main-table thead,.pi-evidence thead,.pi-compare-table thead {background:var(--panel2);color:var(--muted)}
 .pi-main-table th,.pi-main-table td,.pi-evidence th,.pi-evidence td,.pi-compare-table th,.pi-compare-table td {text-align:right;padding:11px 7px;border-bottom:1px solid var(--pi-rule);vertical-align:middle}
 .pi-main-table th {height:45px;font-weight:600}
-.pi-main-table th button {border:none;padding:0;color:var(--muted);background:transparent;font-size:10px;line-height:1.35;text-align:inherit}
+.pi-main-table th button {border:none;padding:0;color:var(--muted);background:transparent;font-size:11px;line-height:1.35;text-align:inherit}
 .pi-main-table th button:hover,.pi-main-table th[aria-sort] button {color:var(--ink)}
-.pi-main-table th button i {font-style:normal;font-size:10px;color:#8e9cae}
+.pi-main-table th button i {font-style:normal;font-size:11px;color:#8e9cae}
 .pi-main-table th[aria-sort] i {color:var(--pink)}
 .pi-main-table tbody tr:hover {background:color-mix(in srgb,var(--teal) 4%,var(--panel))}
 .pi-main-table .pi-tick {text-align:center;width:32px;padding-left:11px;padding-right:2px}
@@ -55,7 +55,7 @@
 .pi-name {min-width:116px}
 .pi-name button {display:block;border:0;background:none;padding:2px 0;color:var(--ink);font-weight:670;text-align:left}
 .pi-name button:hover {color:var(--teal);text-decoration:underline}
-.pi-name small {display:block;font-size:10px;color:var(--muted)}
+.pi-name small {display:block;font-size:11px;color:var(--muted)}
 .pi-style {color:var(--muted);font-size:11px;max-width:105px}
 .pi-rank {font-size:12px;color:var(--muted);font-weight:600}
 .pi-score {min-width:50px;color:var(--teal)}
@@ -112,6 +112,11 @@
 .pi-evidence {min-width:385px;margin-top:12px}
 .pi-evidence th:first-child,.pi-evidence td:first-child,.pi-compare-table th:first-child,.pi-compare-table td:first-child {text-align:left}
 .pi-dialog[open]{animation:pi-pop .17s ease-out}
+.pi-dialog .pi-inset>h3:not(:first-child) {margin-top:22px;padding-top:16px;border-top:1px solid var(--pi-rule)}
+.pi-dialog .pi-inset>h3+p:not(.pi-note) {margin-top:6px;font-size:13px;line-height:1.6;color:var(--muted)}
+.pi-dialog .pi-inset>h3+p b {color:var(--ink)}
+.pi-dialog .pi-inset .pi-evidence {margin-top:12px}
+.pi-dialog .pi-inset .sc-mix {margin:8px 0 0;max-width:none}
 .pi-brief-tools,.pi-chooser-actions,.pi-preset {display:flex;align-items:center;gap:9px;flex-wrap:wrap}
 .pi-brief-tools {justify-content:space-between;margin-bottom:13px}
 .pi-preset button {border:1px solid var(--line);border-radius:6px;min-height:34px;padding:7px 11px;background:var(--panel);color:var(--muted);font-size:12px;font-weight:600}
@@ -119,7 +124,7 @@
 .pi-comparators {padding:16px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
 .pi-chooser-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));gap:13px}
 .pi-picker {display:grid;gap:5px;min-width:0;padding:4px 0 5px 12px;border-left:3px solid var(--player-color)}
-.pi-picker>span {font-size:10px;font-weight:710;letter-spacing:.07em;text-transform:uppercase;color:var(--player-color)}
+.pi-picker>span {font-size:11px;font-weight:710;letter-spacing:.07em;text-transform:uppercase;color:var(--player-color)}
 .pi-picker select {width:100%;background:var(--bg);font-weight:620}
 .pi-picker small {color:var(--muted);font-size:11px}
 .pi-chooser-actions {justify-content:space-between;margin-top:15px}
@@ -159,7 +164,7 @@
   .pi-header {align-items:flex-start;gap:10px;padding:4px 0 17px}
   .pi-head-stat {min-width:49px;padding:8px 0}
   .pi-head-stat strong {font-size:24px}
-  .pi-head-stat span {font-size:10px}
+  .pi-head-stat span {font-size:11px}
   .pi-header p:not(.pi-eyebrow) {font-size:12px}
   .pi-board-toolbar {display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:9px}
   .pi-control select {width:100%;max-width:none}

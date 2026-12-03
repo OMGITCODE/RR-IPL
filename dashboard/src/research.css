@@ -1,7 +1,7 @@
 .ri-research{--ri-gap:clamp(12px,1.5vw,23px);font-variant-numeric:tabular-nums}
 .ri-heading{margin:3px 0 clamp(22px,2.2vw,33px)}
 .ri-kicker,.ri-unit,.ri-heading p,.ri-sub,.ri-metric small,.ri-live-meta,.ri-disclosure{color:var(--muted)}
-.ri-kicker{color:var(--pink);font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.14em}
+.ri-kicker{color:var(--pink);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.14em}
 .ri-heading h1{font-size:clamp(33px,4vw,56px);line-height:1.05;letter-spacing:-.055em;margin:9px 0 11px;max-width:21ch;text-wrap:balance}
 .ri-heading p{max-width:76ch;font-size:15px;line-height:1.55;margin:0}
 .ri-lab-layout,.ri-method-layout,.ri-squad-layout,.ri-val-layout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--ri-gap);align-items:start}
@@ -50,7 +50,7 @@
 .ri-heat-table th,.ri-move-table th,.ri-move-table td{text-align:left;font-size:12px}
 .ri-heat-table thead th,.ri-move-table thead th{font-weight:600;color:var(--muted);padding:0 5px 8px}
 .ri-heat-table tbody th{padding-right:8px}
-.ri-heat-table th small{font-weight:400;font-size:10px;color:var(--muted);margin-top:4px}
+.ri-heat-table th small{font-weight:400;font-size:11px;color:var(--muted);margin-top:4px}
 .ri-heat-table td{padding:2px}
 .ri-heat{background:var(--panel2);padding:12px 10px;border-radius:6px}
 .ri-heat.favourable{background:#173831}.ri-heat.adverse{background:#382630}
@@ -72,7 +72,7 @@
 .ri-steps details,.ri-list div{border-bottom:1px solid var(--line)}
 .ri-steps summary{display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none;padding:12px 0;font-size:13px;font-weight:600}
 .ri-steps summary::-webkit-details-marker{display:none}
-.ri-steps summary span{color:var(--pink);font-size:10px}
+.ri-steps summary span{color:var(--pink);font-size:11px}
 .ri-steps summary:after{content:'+';margin-left:auto;color:var(--muted);font-size:16px}
 .ri-steps details[open] summary:after{content:'−'}
 .ri-steps details p{padding:0 0 12px 23px}
@@ -85,7 +85,7 @@
 .ri-holdout>div:nth-child(2){border-color:var(--teal)}
 .ri-holdout strong{display:block}
 .ri-matrix-head,.ri-matrix-row{display:grid;grid-template-columns:minmax(96px,1.35fr) repeat(2,minmax(48px,.75fr));align-items:center;gap:9px}
-.ri-matrix-head{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding:0 10px;margin:15px 0 5px}
+.ri-matrix-head{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding:0 10px;margin:15px 0 5px}
 .ri-matrix{display:grid;gap:5px}
 .ri-matrix-row{width:100%;text-align:left;padding:9px 10px;font-size:12px}
 .ri-mini b{font-size:11px;display:block;margin-bottom:4px}
@@ -100,5 +100,5 @@
 .ri-move-table td{white-space:nowrap}
 @media(max-width:1050px) and (min-width:821px){.ri-squad-layout,.ri-val-layout{grid-template-columns:1fr}.ri-val-layout{align-items:stretch}}
 @media(max-width:700px){.ri-lab-layout,.ri-method-layout,.ri-squad-layout,.ri-val-layout{grid-template-columns:1fr}.ri-heading p{font-size:14px}.ri-heading h1{max-width:23ch}}
-@media(max-width:420px){.ri-card{padding:15px 12px}.ri-timeline{gap:6px}.ri-timeline button{padding:9px}.ri-heat{padding:8px 5px}.ri-heat span,.ri-heat small{font-size:10px}.ri-matrix-row,.ri-matrix-head{gap:6px}.ri-holdout{gap:12px}.ri-holdout>div{padding-left:9px}.ri-card .ri-holdout p{font-size:12px}}
+@media(max-width:420px){.ri-card{padding:15px 12px}.ri-timeline{gap:6px}.ri-timeline button{padding:9px}.ri-heat{padding:8px 5px}.ri-heat span,.ri-heat small{font-size:11px}.ri-matrix-row,.ri-matrix-head{gap:6px}.ri-holdout{gap:12px}.ri-holdout>div{padding-left:9px}.ri-card .ri-holdout p{font-size:12px}}
 @media print{.ri-card,.ri-liveout,.ri-formula-card,.ri-heat,.ri-rule,.ri-timeline button,.ri-matrix-row{background:#fff!important;color:var(--ink)!important}.ri-lab-layout,.ri-method-layout,.ri-squad-layout,.ri-val-layout{display:block}.ri-card{break-inside:avoid;margin-bottom:12px}.ri-choice,.ri-small-btn,.ri-link-row{display:none}.ri-research p,.ri-research small,.ri-rule-n,.ri-formula span{color:#333}.ri-steps details p{display:block}}
