@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import data from '../src/data.js';
-import {weightedBoard} from '../src/players.js';
+import {weightedBoard,pressureRange,caveatLabels} from '../src/players.js';
+import {experimentPanel} from '../src/research.js';
 
 for (const role of ['batters','bowlers']) {
   const rows=data[role];
@@ -33,3 +34,22 @@ for (const role of ['batters','bowlers']) {
     assert.ok(Math.abs(r-data.summary[role].correlation)<1e-10);
   });
 }
+
+test('ranges describe pressure performance, not the deducted final score',()=>{
+ const rashid=data.bowlers.find(p=>p.player_id===4722),mohit=data.bowlers.find(p=>p.player_id===2878);
+ for(const p of [rashid,mohit]){const r=pressureRange(p);assert.equal(r.low,p.peer-p.se);assert.equal(r.high,p.peer+p.se);assert.ok(r.low<p.peer&&r.high>p.peer);}
+ assert.ok(pressureRange(rashid).high>pressureRange(mohit).low);
+ assert.ok(Math.abs(rashid.score-mohit.score)<.003);
+});
+test('evidence notes preserve the small-sample and conflicting-test flags',()=>{
+ const ctx={data};
+ assert.ok(caveatLabels(data.batters.find(p=>p.player_id===768),ctx,'batters').includes('No IPL pressure balls'));
+ const buttler=caveatLabels(data.batters.find(p=>p.player_id===813),ctx,'batters');
+ assert.ok(buttler.includes('Strict rules: #21'));assert.ok(buttler.includes('2026: #41 of 68'));
+});
+test('all rolling experiments are included, including undefined early bowling ranks',()=>{
+ assert.equal(data.experiments.length,30);
+ const bad=data.experiments.filter(r=>r.role==='bowlers'&&r.test_year===2024&&['learned_pressure_only','learned_lower_bound'].includes(r.method));
+ assert.equal(bad.length,2);assert.ok(bad.every(r=>r.correlation===null));
+ const html=experimentPanel(data);assert.ok(html.includes('0.337'));assert.ok(html.includes('-0.068 to +0.205'));assert.ok(html.includes('does not prove'));
+});

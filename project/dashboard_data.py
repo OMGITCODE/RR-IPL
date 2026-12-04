@@ -49,6 +49,11 @@ def prepare(folder, *, all_matches=False):
                     examples.append({**row, "example": label, "opponent":context[0], "outcome":context[1], "innings":context[2]})
         data["matches"][role] = examples
     data['match_scope'] = 'all' if all_matches else 'examples'
+    with (folder.parent/'experiments'/'comparisons.csv').open(encoding='utf-8', newline='') as stream:
+        keys=('test_year','paired','correlation','delta','delta_low','delta_high','adjusted_delta_low','adjusted_delta_high','match_delta_low','match_delta_high')
+        data['experiments']=[{**{k:row[k] for k in ('role','method')},
+                              **{k:float(row[k]) if row[k] else None for k in keys}}
+                             for row in csv.DictReader(stream)]
     return data
 
 if __name__ == "__main__":

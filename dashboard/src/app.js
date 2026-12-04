@@ -1,4 +1,3 @@
-import data from './data.js';
 import {renderPlayers,renderCompare} from './players.js';
 import {renderResearch} from './research.js';
 
@@ -24,7 +23,10 @@ const main=document.getElementById('workspace'),nav=document.getElementById('nav
 const fmt=n=>n.toLocaleString('en-US'),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sections=[['Rankings',['overview','batters','bowlers','compare']],['How it works',['lab','squad','method','validation']]];
 nav.innerHTML=sections.map(([label,items])=>'<div class="nav-group"><div class="nav-label">'+label+'</div>'+items.map(key=>'<a class="nav-item" title="'+routes[key][0]+'" href="#'+key+'">'+icon(routes[key][1])+'<span>'+routes[key][0]+'</span></a>').join('')+'</div>').join('');
-const ctx={data,state:{},go};
+const embedded=document.getElementById('dataset')||document.getElementById('overview-data');
+const overviewData=embedded?JSON.parse(embedded.textContent):null;
+let fullData=document.getElementById('dataset')?overviewData:null;
+const ctx={data:fullData,state:{},go};
 const toggle=document.getElementById('toggle-nav'),shade=document.getElementById('shade'),mobile=matchMedia('(max-width: 820px)');
 toggle.innerHTML=icon('menu');
 function closeNav(){document.body.classList.remove('menu-open');shade.hidden=true;toggle.setAttribute('aria-expanded',String(!mobile.matches&&!document.body.classList.contains('collapsed')))}
@@ -32,9 +34,6 @@ toggle.onclick=()=>{if(mobile.matches){const on=document.body.classList.toggle('
 shade.onclick=closeNav;mobile.addEventListener('change',closeNav);document.addEventListener('keydown',e=>{if(e.key==='Escape')closeNav()});closeNav();
 function go(name){if(!Object.hasOwn(routes,name))return;if(location.hash==='#'+name)render();else location.hash=name}
 function navButton(route,title,style='outline'){return '<a class="action '+style+'" href="#'+route+'">'+title+icon('right')+'</a>'}
-const s=data.summary;
-const pressured=Object.entries(s.scenarios).filter(([name])=>name!=='Ordinary').reduce((n,[,a])=>n+a[0]+a[1],0);
-const share=(100*pressured/s.events).toFixed(1);
 const journeyVideo = new URL('./journey.mp4', import.meta.url).href;
 const journeyPoster = new URL('./journey-poster.jpg', import.meta.url).href;
 
@@ -51,10 +50,9 @@ function hero(){
     </div>
     <figure class="hero-video">
       <figcaption id="journey-heading"><strong>My SupeRR Selector journey</strong><span>1 min 46 sec · narrated video</span></figcaption>
-      <video controls playsinline preload="metadata" poster="${esc(journeyPoster)}" aria-labelledby="journey-heading" width="1080" height="1920">
-        <source src="${esc(journeyVideo)}" type="video/mp4">
-        <a href="${esc(journeyVideo)}">Open the journey video</a>
-      </video>
+      <div class="video-stage"><video playsinline preload="none" poster="${esc(journeyPoster)}" aria-labelledby="journey-heading" width="1080" height="1920"></video>
+      <button type="button" class="video-play" data-play-journey><span aria-hidden="true">▶</span> Play my journey<span class="video-size">Video loads when you press play · 6.9 MB</span></button></div>
+      <p class="video-status" role="status"></p>
     </figure>
   </section>`;
 }
@@ -62,6 +60,9 @@ function kpi(n,label,caption,tip){
   return '<div class="metric" tabindex="0" data-hint="'+esc(tip)+'"><small>'+label+'</small><strong>'+n+'</strong><p>'+caption+'</p></div>';
 }
 function overview(){
+  const data=overviewData||fullData,s=data.summary;
+  const pressured=Object.entries(s.scenarios).filter(([name])=>name!=='Ordinary').reduce((n,[,a])=>n+a[0]+a[1],0);
+  const share=(100*pressured/s.events).toFixed(1);
   const best=data.batters[0],bowler=data.bowlers[0],topCons=data.bowlers.slice(0,10).reduce((a,b)=>a.positive>b.positive?a:b);
   const leaders=[['batters',best,'Batter',best.games+' matches under pressure · '+best.ipl_n+' IPL balls in that sample'],['bowlers',bowler,'Bowler',bowler.wickets+' wickets in '+bowler.n+' deliveries under pressure']];
   const colors=['#e96d9f','#74d5c5','#8a9bd9','#d3ad73'];
@@ -72,11 +73,40 @@ function overview(){
   '<div class="ov-section-head"><div><span class="overline muted">PLAYER RANKINGS</span><h2>Who came first?</h2></div><a class="text-action" href="#compare">Compare players ↗</a></div><div class="ov-grid"><div class="leaders">'+exp+'</div><article class="mix"><div class="mix-title"><div><span class="overline muted">MATCH CONTEXT</span><h3>When did pressure show up?</h3></div><span class="small-num">'+fmt(pressured)+' events</span></div><div class="mix-bar">'+cats.map(k=>'<span tabindex="0" data-hint="'+k.name+' · '+fmt(k.count)+' events ('+k.percent.toFixed(1)+'%)" style="background:'+k.color+';flex:'+k.count+'"></span>').join('')+'</div><div class="mix-key">'+cats.map(k=>'<div><i style="background:'+k.color+'"></i><span>'+k.name+'</span><b>'+k.percent.toFixed(1)+'%</b></div>').join('')+'</div><a class="text-action" href="#lab">Try the four pressure rules ↗</a></article></div>'+
   '<section class="ov-insights"><div class="ov-section-head"><div><span class="overline muted">SELECTION NOTES</span><h2>What should RR look at next?</h2></div></div><div class="note-grid"><a href="#compare" id="cutoff-story"><small>THE LAST BOWLING SPOT</small><strong>Rashid Khan or Mohit Sharma?</strong><p>They bowled about equally well in similar pressure situations. Rashid had 81 matches to judge him on and Mohit had 22. The score took more points off Mohit for uncertainty.</p><span>Compare their scores ↗</span></a><a href="#bowlers" id="consistent"><small>MOST CONSISTENT TOP-TEN BOWLER</small><strong>'+esc(topCons.name)+' · '+(100*topCons.positive).toFixed(1)+'%</strong><p>He beat the bowling average for similar situations in '+Math.round(topCons.positive*topCons.games)+' of '+topCons.games+' matches. That was the highest share among the ten selected bowlers.</p><span>See his match results ↗</span></a><a href="#squad"><small>RAJASTHAN ROYALS / 2025–26</small><strong>RR could use a middle-overs bowler</strong><p>In overs 7–15, RR’s batting was worth 0.64 runs more than other teams in similar situations per six chances. Its bowling was worth 0.95 runs less. Both figures include the value of wickets.</p><span>See the numbers by over ↗</span></a></div></section></div>';
   main.querySelectorAll('[data-player]').forEach(b=>b.onclick=()=>{ctx.state.playerId=Number(b.dataset.player);go(b.dataset.role)});
+  main.querySelector('[data-play-journey]').onclick=async e=>{
+    const button=e.currentTarget,video=main.querySelector('video');
+    button.hidden=true;video.controls=true;video.src=journeyVideo;
+    try{await video.play();}catch{main.querySelector('.video-status').textContent='Use the video’s Play button to start. If it cannot load, check your connection.';}
+  };
   main.querySelector('#cutoff-story').onclick=()=>{ctx.state.compareRole='bowlers';ctx.state.compareIds=[4722,2878]};
   main.querySelector('#consistent').onclick=()=>{ctx.state.playerId=topCons.player_id};
 }
-function render(){
-  const key=location.hash.slice(1)||'overview',route=Object.hasOwn(routes,key)?key:'overview';
+ctx.profileOpened=(role,p)=>{
+  const hash='#'+role+'/'+p.player_id;
+  if(location.hash!==hash)history.pushState({superrProfile:true},'',hash);
+  document.title=p.name+' · '+routes[role][0]+' · Omgupta_rajasthan_royals';
+};
+ctx.profileClosed=(role,p)=>{
+  if(location.hash!=='#'+role+'/'+p.player_id)return;
+  if(history.state?.superrProfile)history.back();
+  else{history.replaceState(null,'','#'+role);document.title=routes[role][0]+' · Omgupta_rajasthan_royals';}
+};
+let renderId=0;
+async function render(){
+  const activeRender=++renderId;
+  const [key='overview',playerId]=location.hash.slice(1).split('/'),route=Object.hasOwn(routes,key)?key:'overview';
+  if(!fullData&&(route!=='overview'||!overviewData)){
+    main.innerHTML='<p role="status">Loading match evidence…</p>';
+    try{fullData=(await import('./data.js')).default;ctx.data=fullData;}
+    catch{
+      if(activeRender!==renderId)return;
+      main.innerHTML='<p role="alert">The match data could not load.</p><button class="action" type="button">Try again</button>';
+      main.querySelector('button').onclick=()=>location.reload();
+      return;
+    }
+    if(activeRender!==renderId)return;
+  }
+  if((route==='batters'||route==='bowlers')&&playerId!=null)ctx.state.playerId=playerId;
   closeNav();document.title=routes[route][0]+' · Omgupta_rajasthan_royals';document.getElementById('current').textContent=routes[route][0];
   nav.querySelectorAll('a').forEach(a=>a.hash==='#'+route?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   if(route==='overview')overview();else if(route==='batters'||route==='bowlers')renderPlayers(main,route,ctx);else if(route==='compare')renderCompare(main,ctx);else renderResearch(main,route,ctx);
@@ -101,3 +131,8 @@ document.addEventListener('focusout',()=>hint(null));
 document.addEventListener('keydown',e=>{if(e.key==='Escape')hint(null)});
 window.addEventListener('scroll',()=>hint(null),{passive:true});
 render();
+// Page-view statistics only on the published host; local/offline copies stay offline.
+if(location.hostname==='omgupta-rajasthan-royals.vercel.app'){
+  window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments);};
+  const analytics=document.createElement('script');analytics.defer=true;analytics.src='/_vercel/insights/script.js';document.head.append(analytics);
+}

@@ -190,6 +190,26 @@ const methodSteps=[
   ['Rankings','Rank qualifying players by their full score before rounding. If scores tie exactly, give the higher rank to the player with more pressure chances, then use alphabetical order.'],
   ['Try other rules and test a later season','Repeat the rankings with different pressure rules, matches, weights and wicket values. In a separate check, build the rankings from 2022–25 and see how those players did in 2026.']
 ];
+export function experimentPanel(data){
+  const rows=data.experiments;
+  if(!rows?.length)return '';
+  const methods=[['original','Report score'],['pressure_only_60','Pressure only; 60 balls'],['learned_with_improvement','Learned shrinkage + improvement'],['learned_pressure_only','Learned pressure only'],['learned_lower_bound','Learned cautious score']];
+  const find=(role,year,method)=>rows.find(r=>r.role===role&&r.test_year===year&&r.method===method);
+  const number=x=>x==null?'No rank':x.toFixed(3), signed=x=>(x>=0?'+':'')+x.toFixed(3);
+  const best=find('bowlers',2026,'learned_lower_bound');
+  return `<section class="ri-card ri-card-gap ri-experiments"><div class="ri-kicker">Testing other scoring choices</div><h2>Did a different formula help?</h2><p>Bowling showed promise; batting remained weak in 2026. These tests did not establish a reliably better replacement.</p><div class="ri-experiment-scroll"><table class="ri-experiment-table"><caption>Rank agreement with later performance: 1 means the same order; 0 means little connection.</caption><thead><tr><th scope="col">Score</th>${['Batters','Bowlers'].map(role=>[2025,2026].map(year=>`<th scope="col">${role}<br>${year}</th>`).join('')).join('')}</tr></thead><tbody>${methods.map(([key,label])=>`<tr><th scope="row">${label}</th>${['batters','bowlers'].map(role=>[2025,2026].map(year=>`<td>${number(find(role,year,key)?.correlation)}</td>`).join('')).join('')}</tr>`).join('')}</tbody></table></div><p class="ri-experiment-result">Largest 2026 bowling gain: <strong>${signed(best.delta)}</strong>. Its 95% range is <strong>${signed(best.delta_low)} to ${signed(best.delta_high)}</strong>, which includes zero.</p><details class="ri-more"><summary>How fair was this comparison?</summary><p>Each formula used the same players: 46 batters / 63 bowlers in 2025 and 49 / 44 in 2026. Peer standards and shrinkage were learned only from earlier seasons. Pressure rules, eligibility and the later outcome stayed fixed. Shrinkage pulls uncertain estimates towards zero.</p><p>The range above comes from 10,000 paired player resamples, holding the fitted model fixed. A separate shared-match check also left the 2026 gains uncertain. Learned pressure-only bowling improved the 2025 test even after allowing for four comparisons. The earliest fit, using 2022–23, gave no meaningful learned pressure-only bowling rank for the 2024 test.</p><p>No alternative met the declared replacement rule across the three years. This does not prove the report order is best. The 2026 data had already been examined, so these are exploratory checks, not a fresh final test. Full results and limitations are on report pages 9–10.</p></details></section>`;
+}
+function compactCopy(root){
+  root.querySelectorAll('.ri-card > p').forEach(p=>{
+    const text=p.textContent.trim();
+    if(text.length<240||p.classList.contains('ri-experiment-result'))return;
+    const first=text.match(/^([\s\S]*?[.!?])\s+(?=[A-Z])/);
+    if(!first||text.length-first[0].length<60)return;
+    const block=document.createElement('div');block.className='ri-readmore';
+    block.innerHTML='<p>'+escape(first[1])+'</p><details class="ri-more"><summary>Read more</summary><p>'+escape(text.slice(first[0].length))+'</p></details>';
+    p.replaceWith(block);
+  });
+}
 function method(root,ctx) {
   const s=ctx.data.summary;
   root.innerHTML=heading('Methodology & trust','How the rankings are built','Rank batters and bowlers separately. First ask how a player did against others in the same situation. Then ask how much better or worse the player did under pressure than on ordinary balls.')+
@@ -202,6 +222,8 @@ function method(root,ctx) {
     <section class="ri-card ri-card-gap"><h2>Did earlier ranks carry into 2026?</h2><p>Each dot is one player with enough data in both periods. Rank 1 is best on each axis. A dot on the diagonal kept the same rank within this group.</p><label>2026 measure <select data-scatter-choice><option value="2">Pressure performance against peers (report test)</option><option value="3">Full scoring formula (score vs score)</option></select></label><div class="sc-scatter" data-scatter></div></section>
     <section class="ri-card ri-card-gap"><h2>What counted as pressure?</h2><table class="ri-move-table"><thead><tr><th>Rule</th><th>First innings</th><th>Chase</th><th>Total</th></tr></thead><tbody>${Object.entries(s.scenarios).filter(([k])=>k!=='Ordinary').map(([name,[a,b]])=>`<tr><th>${escape(name)}</th><td>${fmt(a)}</td><td>${fmt(b)}</td><td>${fmt(a+b)}</td></tr>`).join('')}</tbody></table><p>All ten selected bowlers conceded fewer runs per over on pressure balls. These players and situations are a selected sample. Comparing each bowler with others facing similar conditions helps separate the player’s contribution from the situation.</p><p>Only ${fmt(ctx.data.knockout_pressure)} of 53,385 pressure deliveries were in knockout matches (2.9%). We left stage and venue out of the scoring groups because splitting by both would leave fewer comparable balls in each group.</p></section>
     <div class="ri-link-row ri-card-gap">${textButton('lab','Explore the pressure rules')}${textButton('validation','See the 2026 test')}</div>`;
+  root.querySelector('.ri-formula-card').insertAdjacentHTML('afterend',experimentPanel(ctx.data));
+  compactCopy(root);
   const choice=root.querySelector('[data-scatter-choice]');
   function plot(){root.querySelector('[data-scatter]').innerHTML=['batters','bowlers'].map(role=>rankScatter(ctx.data.scatter[role],Number(choice.value),role)).join('');}
   choice.onchange=plot;plot();
@@ -222,6 +244,8 @@ function validation(root,ctx) {
     <p><strong>Mustafizur Rahman.</strong> Check recent form before using him in the last five overs. He ranks 21st under stricter rules and 36th using IPL matches only, the lowest IPL-only rank among the eight selected bowlers who qualified. His last pressure spell in the data was in 2025.</p>
     <p><strong>IPL batting watchlist.</strong> Hendricks, Dhir, Chapman, Babar and Neesham each fell short of 80 IPL pressure balls. Dhir faced 77 of his 124 pressure balls in the IPL.</p></section>
     <p class="ri-disclosure">These checks use past matches. Some players had few chances, and opponents can differ in strength even in the same league. Use the rankings to choose players for a closer look before checking current form and auction availability.</p>`;
+  root.querySelector('.ri-card').insertAdjacentHTML('afterend',experimentPanel(data));
+  compactCopy(root);
   let role='batters',selected=sensitivity[0];
   function draw() {
     root.querySelectorAll('[data-ri-test]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.riTest===selected.key));

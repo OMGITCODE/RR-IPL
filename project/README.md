@@ -10,6 +10,8 @@ We reran five scoring versions against 2024, 2025 and 2026. The original results
 
 ## Open the dashboard or fill in Unstop
 
+The dashboard uses player cards on phones, expandable evidence notes and shareable player profiles. **Pressure ranges** makes uncertainty visible without changing the entry order. The Method and Validation pages include the alternative-scoring experiments; expand their explanations for the limits. The online journey video loads only after Play. The offline HTML includes the video inside the file, so its download size remains larger.
+
 - Open the public dashboard [Omgupta_rajasthan_royals](https://omgupta-rajasthan-royals.vercel.app/Omgupta_rajasthan_royals/). Use its address in the dashboard field on Unstop.
 - Use **form/Unstop_Entry_Sheet.md** for the twenty names in order, their player IDs, reserve choices and the final checks. Upload **SupeRR_Selector_Report.pdf** in the report field. The optional personal draft is in **form/Share_Your_Journey.txt**.
 - For offline review, open **SupeRR_Dashboard.html** in a browser. On either leaderboard, choose a player and open **Matches** for the green/red consistency chart and the full match table. Charts and match tables cover the first twelve players in each role. Open **What RR needs** for RR's 27-player roster and the comparison with outside players by phase. The downloaded page contains its data, styling and scripts, so these views work without an internet connection.

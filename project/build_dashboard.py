@@ -19,7 +19,7 @@ def dashboard_data(folder):
 
 def bundle_script(assets):
     """Keep each UI module's local names scoped when embedding it in one script."""
-    blocks = ["const data=JSON.parse(document.getElementById('dataset').textContent);"]
+    blocks = []
     for filename in ("players.js", "research.js"):
         source = (assets / filename).read_text(encoding="utf-8")
         names = re.findall(r"^export function (\w+)\(", source, flags=re.MULTILINE)
@@ -30,7 +30,6 @@ def bundle_script(assets):
         blocks.append(f"const {{{exports}}}=(()=>{{\n{source}\nreturn {{{exports}}};\n}})();")
     app = (assets / "app.js").read_text(encoding="utf-8")
     expected = {
-        "import data from './data.js';",
         "import {renderPlayers,renderCompare} from './players.js';",
         "import {renderResearch} from './research.js';",
     }

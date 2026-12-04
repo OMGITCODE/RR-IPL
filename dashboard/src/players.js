@@ -117,7 +117,7 @@ function observedRole(p) {
   return label+' · most balls at No. '+usual+' (range '+low+'–'+high+')';
 }
 
-function caveats(p, ctx, role) {
+export function caveatLabels(p, ctx, role) {
   const tags=[];
   if(!p.ipl_n)tags.push('No IPL pressure balls');
   else if(p.ipl_rank==null)tags.push('Too few IPL chances');
@@ -126,7 +126,23 @@ function caveats(p, ctx, role) {
   if(p.rank<=10 && p.strict_rank==null)tags.push('Too few strict-rule chances');
   if(p.rank<=10 && p.test_rank!=null)tags.push('2026: #'+p.test_rank+' of '+ctx.data.summary[role].test_eligible);
   if(ctx.data.rr_roster.some(r=>r.player_id===p.player_id))tags.push('RR 2026 squad · check release');
-  return tags.length?'<div class="sc-flags">'+tags.map(t=>'<span>'+esc(t)+'</span>').join('')+'</div>':'';
+  return tags;
+}
+function caveats(p,ctx,role){
+  const tags=caveatLabels(p,ctx,role);
+  return tags.length?'<details class="pi-caveat" title="'+esc(tags.join(' · '))+'"><summary aria-label="'+tags.length+' evidence notes for '+esc(p.name)+'"><span aria-hidden="true">!</span><small>'+tags.length+'</small></summary><ul>'+tags.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul></details>':'';
+}
+export function pressureRange(p){
+  return {low:p.peer-p.se,high:p.peer+p.se};
+}
+function uncertaintyRows(players){
+  if(!players.length)return '<p class="pi-empty">No players match these filters.</p>';
+  const low=Math.min(0,...players.map(p=>pressureRange(p).low)),high=Math.max(0,...players.map(p=>pressureRange(p).high));
+  const span=Math.max(.01,high-low),left=x=>4+92*(x-low)/span;
+  return '<p class="pi-range-help">Pressure performance against peers (H), with one standard error on each side. These are not ranges for the final score or 95% confidence intervals.</p><div class="pi-range-list">'+players.map(p=>{
+    const r=pressureRange(p),label=p.name+' · H '+signed(p.peer)+' · range '+signed(r.low)+' to '+signed(r.high)+' · '+p.games+' matches';
+    return '<button type="button" class="pi-range-row" data-player="'+p.player_id+'" aria-label="'+esc(label)+'"><span><b>'+esc(p.name)+'</b><small>Report #'+p.rank+' · '+p.games+' matches</small></span><span class="pi-range-track" aria-hidden="true"><i class="pi-range-zero" style="left:'+left(0)+'%"></i><i class="pi-range-line" style="left:'+left(r.low)+'%;width:'+(left(r.high)-left(r.low))+'%"></i><i class="pi-range-dot" style="left:'+left(p.peer)+'%"></i></span><span class="pi-range-value">'+signed(p.peer)+'<small>'+signed(r.low)+' to '+signed(r.high)+'</small></span></button>';
+  }).join('')+'</div><p class="pi-range-help">A wide range means a less precise estimate. Overlap alone is not a statistical test. Small rank gaps deserve a closer look.</p>';
 }
 
 function cricketPanel(p,bat) {
@@ -166,6 +182,15 @@ function showProfile(root, role, p, ctx) {
   const start=document.activeElement;
   dialog.innerHTML='<div class="pi-dialog-head"><div class="pi-eyebrow">Report '+shortRole(role).toLowerCase()+' rank '+p.rank+'</div><button class="pi-dismiss" aria-label="Close player profile">×</button><h2>'+esc(p.name)+'</h2><p>'+esc(styleLabel(p.style))+' · '+esc(observedRole(p))+' · Player ID '+p.player_id+'</p></div><div class="pi-facts">'+[[p.score.toFixed(3),'Report score'],[number(p.n),'Pressure chances'],[p.games,'Pressure matches']].map(([v,l])=>'<div><strong>'+v+'</strong><small>'+l+'</small></div>').join('')+'</div><div class="pi-detail-nav"><div>'+[['performance','Performance'],['matches','Match evidence'],['tests','Rank tests']].map(([k,l])=>'<button type="button" data-profile-tab="'+k+'" aria-pressed="'+(k==='performance')+'">'+l+'</button>').join('')+'</div><button type="button" class="pi-pill" data-profile-compare>Compare player</button></div><div class="pi-detail-body"></div>';
   root.append(dialog);activateTooltips(dialog);
+  ctx.profileOpened?.(role,p);
+  dialog.querySelector('.pi-detail-nav').insertAdjacentHTML('afterend','<div class="pi-share"><button type="button" class="pi-pill" data-copy-player>Copy player link</button><span role="status" data-share-status></span><input data-share-link aria-label="Player link" readonly hidden></div>');
+  dialog.querySelector('[data-copy-player]').onclick=async()=>{
+    const link=new URL(location.protocol==='file:'?'https://omgupta-rajasthan-royals.vercel.app/Omgupta_rajasthan_royals/':location.href);
+    link.hash=role+'/'+p.player_id;
+    const field=dialog.querySelector('[data-share-link]'),status=dialog.querySelector('[data-share-status]');
+    try{await navigator.clipboard.writeText(link.href);status.textContent='Player link copied.';field.hidden=true;}
+    catch{field.value=link.href;field.hidden=false;field.focus();field.select();status.textContent='Copy the selected link.';}
+  };
   const body=dialog.querySelector('.pi-detail-body');
   body.innerHTML=detailMarkup(p,role,ctx,'performance');
   dialog.querySelector('.pi-dismiss').onclick=()=>dialog.close();
@@ -185,7 +210,7 @@ function showProfile(root, role, p, ctx) {
       if(e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom)dialog.close();
     }
   });
-  dialog.addEventListener('close',()=>{dialog.remove();if(start?.isConnected)start.focus({preventScroll:true});},{once:true});
+  dialog.addEventListener('close',()=>{dialog.remove();ctx.profileClosed?.(role,p);if(start?.isConnected)start.focus({preventScroll:true});},{once:true});
   dialog.showModal();dialog.querySelector('.pi-dismiss').focus();
 }
 
@@ -203,12 +228,16 @@ function columns(role,scenario) {
 
 export function renderPlayers(container,role,ctx) {
   const all=ctx.data[role],bat=role==='batters';
-  const state={scenario:'official',scope:'top',query:'',style:'all',sort:'rank',dir:1,page:0,compare:[]};
+  const state={scenario:'official',scope:'top',query:'',style:'all',sort:'rank',dir:1,page:0,compare:[],view:'list'};
   let weight=75;
   const styles=Array.from(new Set(all.map(p=>p.style))).filter(Boolean).sort();
   const root=document.createElement('section');root.className='pi pi-board';container.replaceChildren(root);
   root.innerHTML='<header class="pi-header"><div><p class="pi-eyebrow">Pressure rankings / '+shortRole(role)+'s</p><h1>'+shortRole(role)+' rankings</h1><p>Open a name to see what earned the player a place. Change the scoring rules to see who moves up or down.</p></div><div class="pi-head-stat"><strong>'+all.length+'</strong><span>eligible '+role+'</span></div></header><div class="pi-board-toolbar"><div class="pi-scope" aria-label="Ranking scope"><button type="button" data-scope="top" aria-pressed="true">Top 10</button><button type="button" data-scope="all" aria-pressed="false">All eligible</button></div><span class="pi-hairline"></span><label class="pi-control"><span>Ranking</span><select data-scenario aria-label="Ranking scenario">'+TESTS.map(([k,l])=>option(k,l,'official')).join('')+'</select></label><label class="pi-control"><span>'+ (bat?'Batting':'Bowling')+' style</span><select data-style aria-label="Filter player style">'+option('all','All styles','all')+styles.map(s=>option(s,styleLabel(s),'all')).join('')+'</select></label><button type="button" class="pi-reset">Reset</button></div><article class="pi-panel"><div class="pi-table-title"><div><div class="pi-eyebrow" data-rank-caption></div><h2>Player leaderboard</h2><p class="pi-note">A higher score is better. '+(bat?'A chance is a ball faced, excluding wides.':'A chance is a delivery bowled, including wides and no-balls.')+' Each pink line shows the uncertainty in pressure performance (H). A longer line means a larger standard error within this role. “Matches above peers” counts matches where a player beat similar players.</p></div><label class="pi-find"><span aria-hidden="true">⌕</span><input type="search" aria-label="Search all eligible '+role+'" placeholder="Search name or player ID"></label></div><p class="pi-alt-note" hidden></p><div class="pi-scroll"><table class="pi-main-table"><thead></thead><tbody></tbody></table></div><div class="pi-table-foot"><span data-row-count></span><div class="pi-pages"></div></div></article><div class="pi-selection"><span data-chosen>Choose 2–3 players to compare.</span><button class="pi-action" type="button" data-compare disabled>Compare players <span aria-hidden="true">→</span></button></div>';
   root.querySelector('.pi-board-toolbar').insertAdjacentHTML('afterend',weightControl());
+  root.querySelector('.pi-table-title .pi-note').outerHTML='<div class="pi-note">Rank is a scouting starting point. Open a player to check the evidence.<details class="pi-more"><summary>How to read these figures</summary><p>A higher score is better. “Above peers” means the share of pressure matches where the player beat similar players. H is performance against peers under pressure; its range shows one standard error on either side. The final score includes an extra deduction for uncertainty.</p></details></div>';
+  root.querySelector('.pi-scroll').classList.add('pi-table-scroll');
+  root.querySelector('.pi-table-scroll').insertAdjacentHTML('beforebegin','<div class="pi-view-tools"><div class="pi-switch" aria-label="Leaderboard view"><button type="button" data-view="list" aria-pressed="true">Report order</button><button type="button" data-view="ranges" aria-pressed="false">Pressure ranges</button></div><label class="pi-mobile-sort">Sort players <select data-mobile-sort aria-label="Sort players"></select></label></div>');
+  root.querySelector('.pi-table-scroll').insertAdjacentHTML('afterend','<div class="pi-mobile-cards"></div><div class="pi-ranges" hidden></div>');
   root.querySelector('[data-scenario]').insertAdjacentHTML('beforeend','<option value="custom">My scoring weights</option>');
   const slider=root.querySelector('[data-weight]');
   function setWeight(value){weight=+value;slider.value=value;state.scenario=weight===75?'official':'custom';root.querySelector('[data-scenario]').value=state.scenario;state.sort=rankKey(state.scenario);state.dir=1;state.page=0;draw();}
@@ -220,7 +249,8 @@ export function renderPlayers(container,role,ctx) {
     const query=state.query.trim().toLowerCase();
     const active=state.scenario==='custom'?weightedBoard(all,weight):all;
     root.querySelector('[data-weight-label]').textContent=weight+'% peers · '+(100-weight)+'% improvement';
-    const rows=active.filter(p=>p[rk]!=null&&(state.scope==='all'||p[rk]<=10)&&(state.style==='all'||p.style===state.style)&&(!query||p.name.toLowerCase().includes(query)||String(p.player_id)===query));
+    const cutoff=state.view==='ranges'?11:10;
+    const rows=active.filter(p=>p[rk]!=null&&(state.scope==='all'||p[rk]<=cutoff)&&(state.style==='all'||p.style===state.style)&&(!query||p.name.toLowerCase().includes(query)||String(p.player_id)===query));
     rows.sort((a,b)=>{const av=a[state.sort],bv=b[state.sort];return (typeof av==='string'?av.localeCompare(bv):av-bv)*state.dir||a.rank-b.rank;});
     const pageCount=Math.max(1,Math.ceil(rows.length/pageSize));
     state.page=Math.min(state.page,pageCount-1);
@@ -232,12 +262,19 @@ export function renderPlayers(container,role,ctx) {
     const maxScore=Math.max(.05,...pageRows.map(p=>Math.abs(p[sk])));
     const maxSE=Math.max(...all.map(v=>v.se));
     table.querySelector('tbody').innerHTML=pageRows.map(p=>'<tr><td class="pi-tick"><input type="checkbox" data-choose="'+p.player_id+'" aria-label="Compare '+esc(p.name)+'" '+(state.compare.includes(p.player_id)?'checked':state.compare.length>=3?'disabled':'')+'></td>'+cols.map(([k,l,fmt])=>{
-      if(k==='name')return '<td class="pi-name"><button type="button" data-player="'+p.player_id+'">'+esc(p.name)+'</button>'+(state.scenario!=='official'?'<small>Report #'+p.rank+'</small>':'')+caveats(p,ctx,role)+'</td>';
-      if(k===sk)return '<td class="pi-score"><strong>'+fmt(p[k])+'</strong><span class="pi-scoreline" tabindex="0" aria-label="Score '+p[k].toFixed(4)+'" data-pi-tip="'+esc(p.name+' · score '+p[k].toFixed(4))+'"><i style="width:'+Math.abs(p[k])/maxScore*100+'%"></i></span><small tabindex="0" data-pi-tip="One standard error of the original pressure performance (H), calculated across matches. Larger means more uncertainty.">H SE '+p.se.toFixed(2)+'</small><span class="sc-error" aria-hidden="true"><i style="width:'+Math.min(100,100*p.se/maxSE)+'%"></i></span></td>';
+      if(k==='name')return '<td class="pi-name"><div class="pi-name-wrap"><button type="button" data-player="'+p.player_id+'">'+esc(p.name)+'</button>'+caveats(p,ctx,role)+'</div>'+(state.scenario!=='official'?'<small>Report #'+p.rank+'</small>':'')+'</td>';
+      if(k===sk)return '<td class="pi-score"><strong>'+fmt(p[k])+'</strong><span class="pi-scoreline" tabindex="0" aria-label="Score '+p[k].toFixed(4)+'" data-pi-tip="'+esc(p.name+' · score '+p[k].toFixed(4))+'"><i style="width:'+Math.abs(p[k])/maxScore*100+'%"></i></span><small>H '+signed(p.peer)+' ± '+p.se.toFixed(2)+'</small></td>';
       if(k===rk)return '<td class="pi-rank">'+fmt(p[k])+'</td>';
       if(k==='style')return '<td class="pi-style">'+esc(styleLabel(p[k]))+'</td>';
       return '<td>'+esc(fmt(p[k]))+'</td>';
     }).join('')+'</tr>').join('')||'<tr><td class="pi-empty" colspan="'+(cols.length+1)+'">No eligible players match these filters. Reset to return to the report’s top ten.</td></tr>';
+    root.querySelector('.pi-mobile-cards').innerHTML=pageRows.map(p=>'<article class="pi-player-card"><button class="pi-card-open" type="button" data-player="'+p.player_id+'"><span class="pi-card-rank">#'+p[rk]+'</span><span><strong>'+esc(p.name)+'</strong><small>'+esc(observedRole(p))+'</small></span><span class="pi-card-open-label" aria-hidden="true">View</span></button><dl><div><dt>'+(state.scenario==='official'?'Report score':'Test score')+'</dt><dd>'+p[sk].toFixed(3)+'</dd></div><div><dt>Matches</dt><dd>'+p.games+'</dd></div><div><dt>Above peers</dt><dd>'+pct(p.positive)+'</dd></div></dl><p class="pi-card-range">Pressure H: '+signed(p.peer)+' ± '+p.se.toFixed(2)+' <span>(one SE)</span></p><div class="pi-card-foot">'+caveats(p,ctx,role)+'<label><input type="checkbox" data-choose="'+p.player_id+'" '+(state.compare.includes(p.player_id)?'checked':state.compare.length>=3?'disabled':'')+'> Compare '+esc(p.name)+'</label></div></article>').join('')||'<p class="pi-empty">No players match these filters.</p>';
+    const inRanges=state.view==='ranges';
+    root.querySelector('.pi-table-scroll').hidden=inRanges;root.querySelector('.pi-mobile-cards').hidden=inRanges;
+    root.querySelector('.pi-ranges').hidden=!inRanges;
+    if(inRanges)root.querySelector('.pi-ranges').innerHTML=(state.scope==='top'?'<p class="pi-range-help"><b>Top ten plus the next candidate.</b> The extra player helps you judge the cutoff; the report still selects ten.</p>':'')+uncertaintyRows(pageRows);
+    root.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===state.view));
+    root.querySelector('[data-mobile-sort]').innerHTML=[[rk,'Rank',1],[sk,'Score',-1],['games','Matches',-1],['positive','Above peers',-1],['name','Name',1]].map(([k,label,d])=>option(k+'|'+d,label,state.sort+'|'+state.dir)).join('');
     root.querySelector('[data-row-count]').textContent=rowCount(rows.length)+(rows.length>pageSize?' · '+(state.page*pageSize+1)+'–'+Math.min(rows.length,(state.page+1)*pageSize):'');
     root.querySelector('.pi-pages').innerHTML=pageCount<=1?'':'<button type="button" data-page-step="-1" '+(!state.page?'disabled':'')+'>Previous</button><span>'+(state.page+1)+' / '+pageCount+'</span><button type="button" data-page-step="1" '+(state.page===pageCount-1?'disabled':'')+'>Next</button>';
     root.querySelectorAll('[data-scope]').forEach(el=>el.setAttribute('aria-pressed',el.dataset.scope===state.scope));
@@ -246,11 +283,13 @@ export function renderPlayers(container,role,ctx) {
   }
   input.oninput=()=>{state.query=input.value;if(input.value.trim())state.scope='all';state.page=0;draw();};
   root.querySelector('[data-style]').onchange=e=>{state.style=e.target.value;state.page=0;draw();};
+  root.querySelector('[data-mobile-sort]').onchange=e=>{const [key,direction]=e.target.value.split('|');state.sort=key;state.dir=Number(direction);state.page=0;draw();};
   root.querySelector('[data-scenario]').onchange=e=>{state.scenario=e.target.value;if(state.scenario!=='custom'){weight=75;slider.value=75;}state.sort=rankKey(state.scenario);state.dir=1;state.page=0;draw();};
   root.addEventListener('change',e=>{const el=e.target.closest('[data-choose]');if(el){const id=+el.dataset.choose;state.compare=el.checked?[...state.compare,id]:state.compare.filter(n=>n!==id);draw();}});
   root.addEventListener('click',e=>{
     const el=e.target.closest('button');if(!el)return;
-    if(el.dataset.scope){state.scope=el.dataset.scope;state.page=0;state.query='';input.value='';draw();}
+    if(el.dataset.view){state.view=el.dataset.view;state.page=0;draw();}
+    else if(el.dataset.scope){state.scope=el.dataset.scope;state.page=0;state.query='';input.value='';draw();}
     else if(el.dataset.sort){const k=el.dataset.sort;state.dir=state.sort===k?-state.dir:[rankKey(state.scenario),'style','name'].includes(k)?1:-1;state.sort=k;state.page=0;draw();}
     else if(el.dataset.player)showProfile(root,role,all.find(p=>p.player_id===+el.dataset.player),ctx);
     else if(el.dataset.pageStep){state.page+=+el.dataset.pageStep;draw();}
@@ -258,7 +297,7 @@ export function renderPlayers(container,role,ctx) {
     else if(el.hasAttribute('data-compare')){ctx.state.compareRole=role;ctx.state.compareIds=state.compare.slice();ctx.go('compare');}
   });
   draw();activateTooltips(root);
-  if(ctx.state.playerId!=null){const p=all.find(v=>String(v.player_id)===String(ctx.state.playerId));delete ctx.state.playerId;if(p)showProfile(root,role,p,ctx);}
+  if(ctx.state.playerId!=null){const p=all.find(v=>String(v.player_id)===String(ctx.state.playerId));delete ctx.state.playerId;if(p)showProfile(root,role,p,ctx);else root.insertAdjacentHTML('afterbegin','<p class="pi-alt-note" role="alert">That player ID is not in this list. Search by name or choose a player below.</p>');}
 }
 
 const cutoffIds={batters:[3323,1107],bowlers:[4722,2878]};

@@ -9,10 +9,12 @@ SupeRR Selector Season 2 project for Rajasthan Royals' IPL 2027 auction scouting
 - [Final report](project/SupeRR_Selector_Report.pdf) with ten batters, ten bowlers, the methodology and validation results.
 - [Entry sheet](project/form/Unstop_Entry_Sheet.md) with the ranked selections and player identity checks.
 - [Analysis code and results](project/README.md), including match evidence and RR's squad comparisons.
-- [Dashboard source](dashboard/README.md) with interactive rankings, a scoring-weight slider, player comparisons and match consistency charts.
+- [Dashboard source](dashboard/README.md) with mobile player cards, shareable profiles, pressure-performance ranges, a scoring-weight slider and match consistency charts.
 - [Journey video](dashboard/src/journey.mp4), also available on the dashboard's front page.
 
 The results use supplied IPL and T20 international records through 1 November 2026. The original competition data pack is needed to rerun the analysis. The included derived results allow the dashboard to run immediately.
+
+On the leaderboards, choose **Pressure ranges** to see uncertainty around each player's pressure performance. The extra eleventh player in this view helps explain close cutoffs; the submitted top tens and report order stay the same. The Method and Validation pages show the 2025 and 2026 scoring experiments. Player profiles have a **Copy player link** button, and the journey video loads only after Play. The public link includes a social preview card and aggregate Vercel visitor statistics.
 
 ## Scoring audit - 3 December 2026
 
