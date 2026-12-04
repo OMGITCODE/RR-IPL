@@ -74,9 +74,11 @@ function overview(){
   '<section class="ov-insights"><div class="ov-section-head"><div><span class="overline muted">SELECTION NOTES</span><h2>What should RR look at next?</h2></div></div><div class="note-grid"><a href="#compare" id="cutoff-story"><small>THE LAST BOWLING SPOT</small><strong>Rashid Khan or Mohit Sharma?</strong><p>They bowled about equally well in similar pressure situations. Rashid had 81 matches to judge him on and Mohit had 22. The score took more points off Mohit for uncertainty.</p><span>Compare their scores ↗</span></a><a href="#bowlers" id="consistent"><small>MOST CONSISTENT TOP-TEN BOWLER</small><strong>'+esc(topCons.name)+' · '+(100*topCons.positive).toFixed(1)+'%</strong><p>He beat the bowling average for similar situations in '+Math.round(topCons.positive*topCons.games)+' of '+topCons.games+' matches. That was the highest share among the ten selected bowlers.</p><span>See his match results ↗</span></a><a href="#squad"><small>RAJASTHAN ROYALS / 2025–26</small><strong>RR could use a middle-overs bowler</strong><p>In overs 7–15, RR’s batting was worth 0.64 runs more than other teams in similar situations per six chances. Its bowling was worth 0.95 runs less. Both figures include the value of wickets.</p><span>See the numbers by over ↗</span></a></div></section></div>';
   main.querySelectorAll('[data-player]').forEach(b=>b.onclick=()=>{ctx.state.playerId=Number(b.dataset.player);go(b.dataset.role)});
   main.querySelector('[data-play-journey]').onclick=async e=>{
-    const button=e.currentTarget,video=main.querySelector('video');
+    const button=e.currentTarget,video=main.querySelector('video'),status=main.querySelector('.video-status');
     button.hidden=true;video.controls=true;video.src=journeyVideo;
-    try{await video.play();}catch{main.querySelector('.video-status').textContent='Use the video’s Play button to start. If it cannot load, check your connection.';}
+    try{await video.play();}catch{
+      if(status.isConnected)status.textContent='Use the video’s Play button to start. If it cannot load, check your connection.';
+    }
   };
   main.querySelector('#cutoff-story').onclick=()=>{ctx.state.compareRole='bowlers';ctx.state.compareIds=[4722,2878]};
   main.querySelector('#consistent').onclick=()=>{ctx.state.playerId=topCons.player_id};
